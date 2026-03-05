@@ -19,7 +19,9 @@ export type TechTag =
   // HPC / Low-level
   | 'OpenMP' | 'SIMD' | 'MPI'
   // Algorithms / CS
-  | 'Minimax' | "Dijkstra's";
+  | 'Minimax' | "Dijkstra's" | 'Prolog' | 'A*'
+  // Hardware / HDL
+  | 'Verilog';
 
 export type SectorTag =
   | 'Quant Research'
@@ -154,7 +156,7 @@ As an SWE Intern embedded within a platform engineering team, I was tasked with 
     company: 'DataAnnotation',
     companyUrl: 'https://www.dataannotation.tech',
     role: 'AI Trainee',
-    location: 'Remote (New York, NY, US)',
+    location: 'Remote',
     period: 'May – Sep 2024',
     sector: ['AI / ML'],
     highlights: [
@@ -237,11 +239,15 @@ export interface ProjectItem {
   description: string;
   /** The single most impressive metric — shown in <ImpactBadge /> */
   impact: string;
+  /** Optional module/coursework grade — rendered as a green badge on the card */
+  mark?: string;
   techStack: TechTag[];
   sector: SectorTag[];
   githubUrl?: string;
   liveUrl?: string;
-  /** Featured projects appear first and may render in a larger card */
+  /** Which display subsection this project belongs to */
+  category: 'systems-hpc' | 'applied-ai-quant';
+  /** Featured projects render with a larger title (unused in subsection layout but kept for ProjectCard sizing) */
   featured: boolean;
   // ── Detail page content ──
   detail: {
@@ -251,18 +257,22 @@ export interface ProjectItem {
 }
 
 export const projects: ProjectItem[] = [
+
+  // ── Systems & HPC ───────────────────────────────────────────────────────────
+
   {
     id: 'proj-lbm',
     slug: 'lbm-fluid-simulation',
     title: 'LBM Fluid Simulation',
     subtitle: 'HPC · C · OpenMP · SIMD vectorisation',
     description:
-      'Optimised a Lattice Boltzmann Method fluid dynamics simulation in C by applying cache-aware data layout, SIMD intrinsics, and OpenMP multi-threading — achieving substantial execution speedups over the baseline sequential implementation.',
+      'Optimised a Lattice Boltzmann Method fluid dynamics simulation in C using cache-aware data layout, SIMD intrinsics, and OpenMP multi-threading — achieving substantial execution speedups over the baseline sequential implementation.',
     impact: 'Multi-threaded SIMD speedup vs sequential',
     techStack: ['C', 'OpenMP', 'SIMD'],
     sector: ['Systems / HPC'],
+    category: 'systems-hpc',
     githubUrl: 'https://github.com/clyegor',
-    featured: true,
+    featured: false,
     detail: {
       fullDescription: `
 ## Situation
@@ -281,56 +291,77 @@ As part of the High Performance Computing course at the University of Bristol, o
 - Achieved significant execution speedups relative to the baseline sequential implementation.
 - Demonstrated mastery of hardware-level performance engineering: memory hierarchy, vectorisation, and multi-core parallelism.
       `,
-      attachments: [
-        // {
-        //   type: 'pdf',
-        //   url: '/assets/projects/lbm/hpc-report.pdf',
-        //   caption: 'Full HPC coursework report',
-        //   thumbnailUrl: '/assets/projects/lbm/hpc-report-thumb.png',
-        // },
-        // {
-        //   type: 'image',
-        //   url: '/assets/projects/lbm/fluid-viz.png',
-        //   caption: 'Fluid velocity field visualisation output',
-        //   alt: 'Lattice Boltzmann fluid simulation output',
-        // },
-      ],
+      attachments: [],
     },
   },
 
   {
-    id: 'proj-pathfinding',
-    slug: 'autonomous-pathfinding-ai',
-    title: 'Autonomous Pathfinding AI',
-    subtitle: 'Java · Minimax · Dijkstra · OOP',
+    id: 'proj-lbm-mpi',
+    slug: 'distributed-lbm-mpi',
+    title: 'Distributed Memory LBM',
+    subtitle: 'HPC · C · MPI · SPMD · Isambard 3',
     description:
-      "Built a decision-making agent in Java that combines Minimax adversarial search with Dijkstra's shortest-path algorithm to navigate and optimise routing through complex, dynamic state spaces.",
-    impact: 'Optimal routing in adversarial state spaces',
-    techStack: ['Java', 'Minimax', "Dijkstra's"],
-    sector: ['AI / ML', 'Systems / HPC'],
-    githubUrl: 'https://github.com/clyegor',
+      'Extending the shared-memory LBM simulation to distributed memory parallelism using MPI (SPMD pattern). Targeting execution on the Isambard 3 supercomputer, scaling across up to 576 cores with domain decomposition and halo exchange.',
+    impact: 'Scaling to 576 cores on Isambard 3',
+    techStack: ['C', 'MPI', 'OpenMP', 'SIMD'],
+    sector: ['Systems / HPC'],
+    category: 'systems-hpc',
     featured: false,
     detail: {
       fullDescription: `
 ## Situation
-Autonomous agents operating in competitive environments must solve two interleaved problems simultaneously: finding optimal paths through a graph and anticipating adversarial moves. Classic pathfinding algorithms assume a static environment and must be augmented for game-theoretic settings.
+Distributed memory parallelism with MPI is the dominant paradigm for HPC workloads on multi-node supercomputers. The LBM simulation (previously optimised with OpenMP and SIMD) needed to scale beyond the limits of shared memory onto Isambard 3's distributed infrastructure.
 
 ## Task
-Design and implement a fully autonomous agent in Java capable of navigating a complex state space while competing against an adversary — maximising its own routing efficiency while minimising the opponent's.
+Implement MPI-based domain decomposition for the LBM grid, enabling the simulation to scale across hundreds of CPU cores on the University of Bristol's Isambard 3 Arm-based supercomputer.
 
 ## Action
-- Implemented **Dijkstra's algorithm** for shortest-path computation within the environment graph, with lazy re-evaluation triggered by state changes.
-- Integrated a **Minimax search tree** to model the adversary's optimal countermoves, with configurable search depth to balance computation time vs. decision quality.
-- Applied **alpha-beta pruning** to cut redundant branches in the Minimax tree, reducing the search space without sacrificing decision quality.
-- Designed with clean **OOP principles** — separating agent state, environment representation, search algorithms, and game loop into distinct, testable modules.
+- Applied the **SPMD (Single Program Multiple Data)** programming model — each MPI rank owns a sub-domain of the fluid grid.
+- Implemented **halo exchange** between neighbouring ranks to synchronise boundary cells at each timestep.
+- Tuned communication patterns to minimise MPI synchronisation overhead relative to compute time.
 
 ## Result
-- Agent consistently outperformed greedy-baseline opponents in testing scenarios.
-- Clean separation of concerns made the codebase straightforward to extend with new heuristics and environment configurations.
+- Successfully scaling to 576 cores on Isambard 3, demonstrating strong scaling characteristics of the distributed implementation.
       `,
       attachments: [],
     },
   },
+
+  {
+    id: 'proj-des',
+    slug: 'des-cryptography-accelerator',
+    title: 'DES Cryptography Accelerator',
+    subtitle: 'Hardware Engineering · Verilog · Digital Architecture',
+    description:
+      'Engineered a hardware implementation of the DES block cipher in Verilog. Explored and benchmarked three distinct micro-architectures: combinatorial (fully unrolled), iterative (single datapath, looped), and fully pipelined (16-stage).',
+    impact: '3 micro-architectures: combinatorial, iterative, pipelined',
+    mark: '95%',
+    techStack: ['Verilog'],
+    sector: ['Systems / HPC'],
+    category: 'systems-hpc',
+    featured: false,
+    detail: {
+      fullDescription: `
+## Situation
+The DES (Data Encryption Standard) block cipher is a classic cryptographic algorithm requiring 16 rounds of Feistel permutations. Implementing it in hardware (rather than software) demands careful architectural trade-offs between latency, throughput, and logic area.
+
+## Task
+Design and evaluate three hardware implementations of DES in Verilog, analysing the performance and area trade-offs of each micro-architecture.
+
+## Action
+- **Combinatorial**: Fully unrolled all 16 rounds — maximum throughput (one block per cycle), highest logic area.
+- **Iterative**: Single shared datapath reused across 16 cycles — minimal area, 16× latency vs. combinatorial.
+- **Pipelined**: 16-stage pipeline with registered interstage — balanced latency and throughput, enabling one new block per cycle after fill.
+
+## Result
+- All three architectures synthesised and functionally verified against DES test vectors.
+- Clear quantitative trade-offs documented across clock frequency, area, and throughput for each design.
+      `,
+      attachments: [],
+    },
+  },
+
+  // ── Applied Math & Data ─────────────────────────────────────────────────────
 
   {
     id: 'proj-defi',
@@ -342,7 +373,8 @@ Design and implement a fully autonomous agent in Java capable of navigating a co
     impact: '2nd Place · Encode London 2024',
     techStack: ['Python', 'Pandas', 'NumPy', 'scikit-learn'],
     sector: ['DeFi / Blockchain', 'Quant Research'],
-    featured: true,
+    category: 'applied-ai-quant',
+    featured: false,
     detail: {
       fullDescription: `
 ## Situation
@@ -360,7 +392,105 @@ Within a 24-hour window, ingest, clean, and analyse a large dataset of blockchai
 
 ## Result
 - **Ranked 2nd** among all competing teams for depth of analysis and modelling robustness.
-- Demonstrated that systematic quantitative methods translate directly to blockchain data — consistent with the analytical approach used in traditional cross-asset research.
+      `,
+      attachments: [],
+    },
+  },
+
+  {
+    id: 'proj-prolog-pathfinding',
+    slug: 'multi-agent-pathfinding-prolog',
+    title: 'Multi-Agent Pathfinding',
+    subtitle: 'Prolog · A* · State-Space Search',
+    description:
+      'Engineered a multi-agent maze-solving AI in Prolog. Implemented A* and branching search logic across agents. Currently integrating ray-casting and dead-end pruning heuristics to aggressively optimise state-space exploration.',
+    impact: 'Multi-agent A* with dead-end pruning',
+    mark: '80%',
+    techStack: ['Prolog', 'A*'],
+    sector: ['AI / ML'],
+    category: 'applied-ai-quant',
+    featured: false,
+    detail: {
+      fullDescription: `
+## Situation
+Multi-agent pathfinding is a core problem in AI planning — agents must navigate complex environments concurrently without collision. Prolog's logic-programming paradigm makes it a natural fit for declarative, constraint-driven search.
+
+## Task
+Design and implement a multi-agent maze-solving system in Prolog with advanced search heuristics to minimise explored state-space.
+
+## Action
+- Implemented A* search with branching logic for concurrent agent coordination across a shared grid.
+- Integrated ray-casting to detect dead-ends before state expansion, eliminating wasteful exploration.
+- Applied dead-end pruning heuristics to aggressively reduce the state-space size.
+
+## Result
+- Successfully solved multi-agent mazes with significantly reduced state-space exploration versus naïve BFS/DFS approaches.
+      `,
+      attachments: [],
+    },
+  },
+
+  {
+    id: 'proj-pathfinding',
+    slug: 'scotland-yard-ai',
+    title: 'Scotland Yard AI',
+    subtitle: 'Java · Minimax · Dijkstra\'s Algorithm · Game AI',
+    description:
+      'Built a Scotland Yard board-game AI in Java. Implemented a Minimax decision tree for the detective agents and Dijkstra\'s algorithm for shortest-path routing, enabling adversarial multi-agent play with optimal move selection.',
+    impact: 'Minimax + Dijkstra adversarial AI',
+    mark: '80%',
+    techStack: ['Java', 'Minimax', "Dijkstra's"],
+    sector: ['AI / ML'],
+    category: 'applied-ai-quant',
+    featured: false,
+    detail: {
+      fullDescription: `
+## Situation
+Scotland Yard is a classic adversarial board game where detective agents must co-operatively track and capture an evading fugitive across a map of London. Implementing a strong AI player requires both adversarial search (to model the fugitive's evasion) and efficient pathfinding (for detective routing).
+
+## Task
+Design and implement a complete AI system for Scotland Yard in Java, capable of playing both the detective and fugitive roles using principled search algorithms.
+
+## Action
+- Implemented a **Minimax** decision tree for the fugitive agent, modelling detectives as adversarial opponents and selecting moves that maximise the minimum distance to capture.
+- Used **Dijkstra's algorithm** for detective agents to compute optimal shortest paths to candidate fugitive positions across the transport graph (taxi, bus, underground).
+- Represented the London transport network as a weighted graph and implemented move generation, scoring, and game-state propagation logic in Java.
+
+## Result
+- AI detectives consistently converged on the fugitive's position using shortest-path routing.
+- Fugitive agent demonstrated evasion behaviour that extended game length beyond random-move baselines.
+      `,
+      attachments: [],
+    },
+  },
+
+  {
+    id: 'proj-math-olympiad',
+    slug: 'mathematics-olympiad',
+    title: 'Mathematics Olympiads',
+    subtitle: 'Combinatorics · Number Theory · Proof-based Competition',
+    description:
+      'Gold and Silver medallist in university-hosted regional Mathematics Olympiads (Russia, 2021–22). Competed in combinatorics, number theory, and proof-based problem sets requiring rigorous formal reasoning under time constraints.',
+    impact: 'Gold & Silver · Regional Olympiad Champion',
+    techStack: [],
+    sector: ['Quant Research'],
+    category: 'applied-ai-quant',
+    featured: false,
+    detail: {
+      fullDescription: `
+## Situation
+Regional Mathematics Olympiads (university-hosted, high-school level) are proof-based competitions requiring deep mathematical intuition across combinatorics, number theory, and real analysis — with no calculators or computational aids.
+
+## Task
+Compete and place in the top tier across two consecutive years of regional olympiad rounds.
+
+## Action
+- Prepared rigorously in combinatorics (counting arguments, pigeonhole, generating functions), number theory (modular arithmetic, Diophantine equations), and proof technique (induction, contradiction, construction).
+- Competed under strict time constraints with formal proof-writing requirements.
+
+## Result
+- **Gold medal** (2021) and **Silver medal** (2022) in university-hosted regional rounds.
+- Built formal mathematical reasoning discipline that directly informs statistical inference, algorithm analysis, and system correctness proofs.
       `,
       attachments: [],
     },
@@ -410,9 +540,9 @@ export const education: EducationItem[] = [
     id: 'edu-bristol',
     institution: 'University of Bristol',
     institutionUrl: 'https://www.bristol.ac.uk',
-    degree: 'BSc Computer Science with Innovation',
+    degree: 'BEng Computer Science with Innovation',
     period: 'Sep 2022 – Jun 2026',
-    classification: 'First Class (to date)',
+    classification: 'First Class Average across all modules',
     courses: [
       { name: 'Algorithms & Data Structures', shortName: 'A&DS', grade: 85 },
       { name: 'Computer Architecture', shortName: 'CompArch', grade: 85 },
@@ -448,34 +578,34 @@ export interface SiteMeta {
 
 export const meta: SiteMeta = {
   name: 'Egor Solomin',
-  tagline: 'SWE × Quant. Building fast systems at the edge of finance.',
-  bio: 'CS student at Bristol (First Class). Former SWE Intern at Man Group. I build low-latency infrastructure, quantitative research pipelines, and the tooling that connects the two.',
+  tagline: 'Scalable Infrastructure × Applied AI.',
+  bio: 'First Class CS student at the University of Bristol. Former SWE Intern at Man Group. I build high-performance systems across the stack — from hardware-accelerated HPC and distributed architectures to production data pipelines and predictive ML models.',
   email: 'lyc.yegor@gmail.com',
   phone: '+44 7930 140942',
   github: 'https://github.com/clyegor',
   linkedin: undefined, // Add when ready
-  availability: 'Open to 2026 Graduate Roles — Quant, SWE, HFT',
+  availability: 'London · Bristol',
   cvUrl: '/assets/cv/egor-solomin-cv.pdf',
   stats: [
     {
       value: '#1',
-      label: 'Intern Ranking',
-      sublabel: 'Man Group · All Tech Interns',
+      label: 'Ranked Tech Intern',
+      sublabel: 'Man Group · All Tech',
+    },
+    {
+      value: 'Gold',
+      label: 'Maths Olympiad',
+      sublabel: 'Gold & Silver · 2021–22',
+    },
+    {
+      value: '85%',
+      label: 'Algorithms & Arch.',
+      sublabel: 'University of Bristol',
     },
     {
       value: '2nd',
       label: 'Encode London',
-      sublabel: 'DeFi Data Analysis · 2024',
-    },
-    {
-      value: '85%',
-      label: 'Algorithms & DS',
-      sublabel: 'University of Bristol',
-    },
-    {
-      value: '3',
-      label: 'Internships',
-      sublabel: 'Quant · SWE · AI',
+      sublabel: 'Hackathon · 2024',
     },
   ],
 };

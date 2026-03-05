@@ -9,12 +9,16 @@ import {
   Cell,
   ResponsiveContainer,
   Tooltip,
-  type TooltipProps,
 } from 'recharts'
 import { education } from '@/data/data'
 
 // ─── Custom tooltip ───────────────────────────────────────────────────────────
-function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
+interface CustomTooltipProps {
+  active?: boolean
+  payload?: Array<{ payload: { name: string; grade: number } }>
+}
+
+function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (!active || !payload?.length) return null
   const { name, grade } = payload[0].payload
   return (
@@ -92,19 +96,6 @@ export function GradesChart() {
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-
-      {/* Legend */}
-      <div className="flex items-center gap-5 mt-3 ml-[80px]">
-        {[
-          { color: '#00D4FF', label: '≥85% First' },
-          { color: '#00FF94', label: '≥70%  2:1' },
-        ].map(({ color, label }) => (
-          <span key={label} className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm" style={{ background: color }} />
-            <span className="font-mono text-[10px] text-text-dim">{label}</span>
-          </span>
-        ))}
-      </div>
     </div>
   )
 }

@@ -2,9 +2,55 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import { SkillsRadar } from '@/components/ui/SkillsRadar'
 
-// ─── Quant credential card ────────────────────────────────────────────────────
+// ─── Methods applied matrix ───────────────────────────────────────────────────
+// Each entry: what method, where it was applied. Honest — no fake scores.
+const METHODS = [
+  {
+    category: 'Time-Series',
+    items: ['Rolling statistics', 'Lag features', 'Walk-forward validation'],
+    where: 'Ancova Capital',
+    accent: 'cyan',
+  },
+  {
+    category: 'Modelling',
+    items: ['Regression', 'SVM', 'LSTM', 'Feature engineering'],
+    where: 'Ancova Capital',
+    accent: 'cyan',
+  },
+  {
+    category: 'Statistical',
+    items: ['Hypothesis testing', 'Correlation analysis', 'Significance testing'],
+    where: 'Ancova Capital · Encode London',
+    accent: 'amber',
+  },
+  {
+    category: 'DeFi / On-chain',
+    items: ['Swap flow analysis', 'Address clustering', 'Volume imbalance features'],
+    where: 'Encode London',
+    accent: 'amber',
+  },
+  {
+    category: 'Data Pipelines',
+    items: ['Multi-exchange ingestion', 'Normalisation', 'Error handling & retries'],
+    where: 'Ancova Capital · Man Group',
+    accent: 'green',
+  },
+  {
+    category: 'Infrastructure',
+    items: ['Redis/RQ queues', 'Docker · Kubernetes', 'FastAPI · MySQL'],
+    where: 'Man Group',
+    accent: 'green',
+  },
+]
+
+const ACCENT_COLORS = {
+  cyan:  { where: 'text-cyan/60', dot: 'bg-cyan' },
+  amber: { where: 'text-amber/60', dot: 'bg-amber' },
+  green: { where: 'text-green/60', dot: 'bg-green' },
+}
+
+// ─── Credential card ──────────────────────────────────────────────────────────
 interface CredentialProps {
   rank: string
   title: string
@@ -15,39 +61,38 @@ interface CredentialProps {
   visible: boolean
 }
 
-const ACCENT = {
-  cyan:  { badge: 'bg-cyan/8 border-cyan/20 text-cyan',   dot: 'bg-cyan'  },
-  amber: { badge: 'bg-amber/8 border-amber/20 text-amber', dot: 'bg-amber' },
-  green: { badge: 'bg-green/8 border-green/20 text-green', dot: 'bg-green' },
-}
-
 function CredentialCard({ rank, title, date, bullets, accent, delay, visible }: CredentialProps) {
-  const a = ACCENT[accent]
+  const colors = {
+    cyan:  { badge: 'bg-cyan/8 border-cyan/25 text-cyan' },
+    amber: { badge: 'bg-amber/8 border-amber/25 text-amber' },
+    green: { badge: 'bg-green/8 border-green/25 text-green' },
+  }
+
   return (
     <div
-      className="card p-5"
+      className="card p-6 md:p-7"
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? 'translateY(0)' : 'translateY(20px)',
         transition: `opacity 0.55s ease ${delay}ms, transform 0.55s ease ${delay}ms`,
       }}
     >
-      <div className="flex items-start justify-between gap-3 mb-3">
+      <div className="flex items-start justify-between gap-4 mb-4">
         <div>
-          <span className={`inline-block px-2.5 py-0.5 rounded border font-mono text-[11px] tracking-wide mb-2 ${a.badge}`}>
+          <span className={`inline-block px-2.5 py-1 rounded border font-mono text-[11px] tracking-wide mb-3 ${colors[accent].badge}`}>
             {rank}
           </span>
-          <h4 className="font-display font-700 text-[14px] text-text-primary leading-snug">
+          <h4 className="font-display font-700 text-[1.05rem] text-text-primary leading-snug">
             {title}
           </h4>
         </div>
-        <span className="font-mono text-[11px] text-text-dim whitespace-nowrap mt-1">{date}</span>
+        <span className="font-mono text-[12px] text-text-dim whitespace-nowrap mt-1 flex-shrink-0">{date}</span>
       </div>
 
-      <ul className="flex flex-col gap-2" role="list">
+      <ul className="flex flex-col gap-3" role="list">
         {bullets.map((b, i) => (
-          <li key={i} className="flex gap-2.5 font-sans text-[13px] text-text-muted leading-relaxed">
-            <span className={`flex-shrink-0 mt-[8px] w-[4px] h-[4px] rounded-full ${a.dot} opacity-60`} aria-hidden="true" />
+          <li key={i} className="flex gap-3 font-sans text-base text-text-muted leading-relaxed">
+            <span className="flex-shrink-0 mt-[10px] w-[4px] h-[4px] rounded-full bg-text-dim" aria-hidden="true" />
             {b}
           </li>
         ))}
@@ -56,25 +101,15 @@ function CredentialCard({ rank, title, date, bullets, accent, delay, visible }: 
   )
 }
 
-// ─── Quant tool strip ────────────────────────────────────────────────────────
-const QUANT_TOOLS = [
-  { group: 'Languages',   items: ['Python', 'SQL', 'C++'] },
-  { group: 'ML / Stats',  items: ['scikit-learn', 'TensorFlow', 'PyMC', 'statsmodels'] },
-  { group: 'Data',        items: ['NumPy', 'Pandas', 'Polars'] },
-  { group: 'Methods',     items: ['Time-Series', 'Regression', 'SVM', 'LSTM', 'Bayesian'] },
-]
-
-// ─── Section ─────────────────────────────────────────────────────────────────
+// ─── Section ──────────────────────────────────────────────────────────────────
 export function QuantSection() {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) { setVisible(true); observer.disconnect() }
-      },
-      { threshold: 0.1 }
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect() } },
+      { threshold: 0.08 }
     )
     if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
@@ -94,12 +129,13 @@ export function QuantSection() {
     },
     {
       rank: '#1 Intern',
-      title: 'Ancova Capital — Cross-Asset Signal Research',
-      date: 'Jul–Sep 2023',
+      title: 'Man Group — Software Engineering',
+      date: 'Jun–Sep 2025',
       accent: 'cyan' as const,
       bullets: [
-        'Identified statistically significant cross-asset relationships across multiple exchanges.',
-        'Findings adopted directly by the fund co-founder for live strategy improvements.',
+        'Ranked #1 intern across all Man Group technology interns based on manager evaluations.',
+        'Shipped a production automation platform (FastAPI · Redis/RQ · K8s) end-to-end in 3 months.',
+        'React dashboard adopted by quant researchers within weeks of release.',
       ],
     },
     {
@@ -115,76 +151,93 @@ export function QuantSection() {
   ]
 
   return (
-    <section
-      id="quant"
-      className="relative py-24 border-t border-border"
-    >
-      {/* Background glow */}
+    <section id="quant" className="relative py-24 border-t border-border">
       <div
         className="absolute inset-0 pointer-events-none"
         aria-hidden="true"
-        style={{
-          background:
-            'radial-gradient(ellipse 50% 60% at 50% 100%, rgba(0,212,255,0.03) 0%, transparent 60%)',
-        }}
+        style={{ background: 'radial-gradient(ellipse 50% 60% at 50% 100%, rgba(0,212,255,0.03) 0%, transparent 60%)' }}
       />
 
-      <div ref={ref} className="relative z-10 max-w-content mx-auto px-6">
+      <div ref={ref} className="relative z-10 max-w-[1120px] mx-auto px-8 sm:px-12">
         <SectionHeader
           index="03"
           title="Quant Research"
-          subtitle="Statistical modelling, ML pipelines, and market microstructure — applied in production environments."
+          subtitle="Statistical modelling, ML pipelines, and market data engineering — applied across hedge fund and hackathon environments."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
 
-          {/* ── Left: Radar chart ──────────────────────────────── */}
+          {/* ── Left: Methods matrix ───────────────────────── */}
           <div
-            className="card p-6"
+            className="card p-7 md:p-8"
             style={{
               opacity: visible ? 1 : 0,
               transform: visible ? 'translateY(0)' : 'translateY(24px)',
               transition: 'opacity 0.6s ease 0ms, transform 0.6s ease 0ms',
             }}
           >
-            <p className="section-eyebrow mb-1">// SKILL MATRIX</p>
-            <h3 className="font-display font-700 text-[1.1rem] text-text-primary mb-6">
-              Quantitative Competencies
+            <p className="section-eyebrow mb-1">// METHODS APPLIED</p>
+            <h3 className="font-display font-700 text-[1.15rem] text-text-primary mb-7">
+              What I've actually worked with
             </h3>
-            <SkillsRadar />
+
+            <div className="flex flex-col gap-6">
+              {METHODS.map(({ category, items, where, accent }) => {
+                const color = ACCENT_COLORS[accent as keyof typeof ACCENT_COLORS]
+                return (
+                  <div key={category}>
+                    {/* Category label + where applied */}
+                    <div className="flex items-center justify-between mb-2.5">
+                      <span className="font-mono text-xs text-text-dim tracking-widest uppercase">
+                        {category}
+                      </span>
+                      <span className={`font-mono text-[11px] ${color.where}`}>
+                        {where}
+                      </span>
+                    </div>
+                    {/* Items as pills */}
+                    <div className="flex flex-wrap gap-2">
+                      {items.map((item) => (
+                        <span key={item} className="tech-pill">{item}</span>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
           </div>
 
-          {/* ── Right: Credentials + tools ─────────────────────── */}
-          <div className="flex flex-col gap-4">
+          {/* ── Right: Credentials ─────────────────────────── */}
+          <div className="flex flex-col gap-5">
             {credentials.map((c, i) => (
               <CredentialCard
                 key={c.title}
                 {...c}
-                delay={i * 100 + 100}
+                delay={i * 100 + 80}
                 visible={visible}
               />
             ))}
 
-            {/* Quant tool strip */}
+            {/* Tooling strip */}
             <div
-              className="card p-5 mt-1"
+              className="card p-6"
               style={{
                 opacity: visible ? 1 : 0,
                 transform: visible ? 'translateY(0)' : 'translateY(20px)',
-                transition: `opacity 0.55s ease ${credentials.length * 100 + 100}ms, transform 0.55s ease ${credentials.length * 100 + 100}ms`,
+                transition: `opacity 0.55s ease ${credentials.length * 100 + 80}ms, transform 0.55s ease ${credentials.length * 100 + 80}ms`,
               }}
             >
-              <p className="section-eyebrow mb-3">// TOOLING</p>
-              <div className="flex flex-col gap-3">
-                {QUANT_TOOLS.map(({ group, items }) => (
-                  <div key={group} className="flex items-start gap-3">
-                    <span className="font-mono text-[10px] text-text-dim w-20 flex-shrink-0 pt-[3px] tracking-wide">
-                      {group}
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {items.map((item) => (
-                        <span key={item} className="tech-pill">{item}</span>
-                      ))}
+              <p className="section-eyebrow mb-4">// TOOLING</p>
+              <div className="flex flex-col gap-4">
+                {[
+                  { group: 'Languages',  items: ['Python', 'SQL', 'C++'] },
+                  { group: 'ML / Stats', items: ['scikit-learn', 'TensorFlow', 'PyMC', 'statsmodels'] },
+                  { group: 'Data',       items: ['NumPy', 'Pandas', 'Polars'] },
+                ].map(({ group, items }) => (
+                  <div key={group} className="flex items-start gap-4">
+                    <span className="font-mono text-xs text-text-dim w-20 flex-shrink-0 pt-[3px]">{group}</span>
+                    <div className="flex flex-wrap gap-2">
+                      {items.map((item) => <span key={item} className="tech-pill">{item}</span>)}
                     </div>
                   </div>
                 ))}

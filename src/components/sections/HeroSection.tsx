@@ -107,30 +107,14 @@ export function HeroSection() {
     >
       <GridBackground />
 
-      <div className="relative z-10 max-w-content mx-auto w-full px-6 py-20">
+      <div className="relative z-10 max-w-[1120px] mx-auto w-full px-8 sm:px-12 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-16 items-center">
 
           {/* ── Left: Content ──────────────────────────────────────── */}
           <div className="flex flex-col gap-6 max-w-[620px]">
 
-            {/* Availability badge */}
-            <div style={fadeStyle(0)}>
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-green/25 bg-green/5">
-                <span
-                  className="w-[6px] h-[6px] rounded-full bg-green flex-shrink-0"
-                  style={{
-                    boxShadow: '0 0 6px #00FF94',
-                    animation: 'blink 2s step-end infinite',
-                  }}
-                />
-                <span className="font-mono text-[11px] text-green tracking-wider">
-                  {meta.availability}
-                </span>
-              </span>
-            </div>
-
             {/* Name */}
-            <div style={fadeStyle(100)}>
+            <div style={fadeStyle(0)}>
               <h1 className="font-display font-800 text-[clamp(2.8rem,7vw,5.2rem)] leading-[1.0] tracking-[-0.03em]">
                 <span className="text-text-primary">Egor</span>
                 <br />
@@ -139,21 +123,21 @@ export function HeroSection() {
             </div>
 
             {/* Tagline — typed */}
-            <div style={fadeStyle(200)}>
+            <div style={fadeStyle(100)}>
               <p className="font-mono text-[clamp(0.9rem,2vw,1.1rem)] text-text-muted leading-relaxed">
                 <TaglineTyper text={meta.tagline} />
               </p>
             </div>
 
             {/* Bio */}
-            <div style={fadeStyle(300)}>
-              <p className="font-sans text-[15px] text-text-muted leading-[1.75] max-w-[520px]">
+            <div style={fadeStyle(200)}>
+              <p className="font-sans text-base text-text-muted leading-[1.75] max-w-[520px]">
                 {meta.bio}
               </p>
             </div>
 
             {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-1" style={fadeStyle(400)}>
+            <div className="flex flex-wrap items-center gap-6 pt-1" style={fadeStyle(300)}>
               {/* Primary */}
               <a
                 href="#experience"
@@ -163,7 +147,7 @@ export function HeroSection() {
                 }}
                 className="
                   group flex items-center gap-2
-                  px-6 py-3 rounded-md
+                  h-11 px-6 rounded-md
                   bg-cyan/10 border border-cyan/40 text-cyan
                   font-sans text-[14px] font-500
                   hover:bg-cyan/15 hover:border-cyan/70
@@ -176,23 +160,6 @@ export function HeroSection() {
                 </span>
               </a>
 
-              {/* Secondary */}
-              <a
-                href={meta.cvUrl}
-                download
-                className="
-                  flex items-center gap-2
-                  px-6 py-3 rounded-md
-                  border border-border text-text-muted
-                  font-sans text-[14px] font-500
-                  hover:border-text-dim hover:text-text-primary
-                  transition-all duration-200 no-underline
-                "
-              >
-                <span className="font-mono text-[12px]">↓</span>
-                Download CV
-              </a>
-
               {/* GitHub */}
               <a
                 href={meta.github}
@@ -200,7 +167,7 @@ export function HeroSection() {
                 rel="noopener noreferrer"
                 className="
                   flex items-center justify-center
-                  w-[46px] h-[46px] rounded-md
+                  w-11 h-11 rounded-md
                   border border-border text-text-dim
                   hover:border-text-dim hover:text-text-muted
                   transition-all duration-200 no-underline
@@ -212,7 +179,7 @@ export function HeroSection() {
             </div>
 
             {/* Tech stack preview */}
-            <div className="flex flex-wrap gap-2 pt-2" style={fadeStyle(500)}>
+            <div className="flex flex-wrap gap-2 pt-2" style={fadeStyle(400)}>
               {['Python', 'C', 'C++', 'FastAPI', 'Redis', 'Docker', 'React', 'NumPy'].map((t) => (
                 <span key={t} className="tech-pill">{t}</span>
               ))}
@@ -253,8 +220,9 @@ export function HeroSection() {
 function GitHubIcon() {
   return (
     <svg
-      width="18"
-      height="18"
+      className="w-6 h-6"
+      width={24}
+      height={24}
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"

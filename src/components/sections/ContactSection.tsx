@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { meta } from '@/data/data'
+import { SectionHeader } from '@/components/ui/SectionHeader'
 
 export function ContactSection() {
   const ref = useRef<HTMLElement>(null)
   const [visible, setVisible] = useState(false)
-  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -24,17 +24,6 @@ export function ContactSection() {
     transform: visible ? 'translateY(0)' : 'translateY(20px)',
     transition: `opacity 0.6s ease ${delay}ms, transform 0.6s ease ${delay}ms`,
   })
-
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText(meta.email)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // fallback: open mailto
-      window.location.href = `mailto:${meta.email}`
-    }
-  }
 
   return (
     <section
@@ -65,107 +54,39 @@ export function ContactSection() {
         }}
       />
 
-      <div className="relative z-10 max-w-content mx-auto px-6">
-        <div className="max-w-[640px] mx-auto flex flex-col items-center text-center gap-8">
+      <div className="relative z-10 max-w-[1120px] mx-auto px-8 sm:px-12">
 
-          {/* ── Eyebrow ──────────────────────────────────────── */}
+        {/* ── Left-aligned section header (matches all other sections) ── */}
+        <SectionHeader
+          index="05"
+          title="Contact"
+        />
+
+        <div className="max-w-[640px] mx-auto flex flex-col items-center text-center gap-10">
+
+          {/* ── Email CTA ─────────────────────────────────────── */}
           <div style={fadeIn(0)}>
-            <p className="section-eyebrow">// 05. CONTACT</p>
-          </div>
-
-          {/* ── Headline ─────────────────────────────────────── */}
-          <div style={fadeIn(80)}>
-            <h2 className="font-display font-800 text-[clamp(2rem,5vw,3.5rem)] tracking-[-0.03em] leading-[1.05]">
-              Let's build something
-              <br />
-              <span className="gradient-text">precise.</span>
-            </h2>
-          </div>
-
-          {/* ── Availability badge ───────────────────────────── */}
-          <div style={fadeIn(160)}>
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-green/25 bg-green/5">
-              <span
-                className="w-[6px] h-[6px] rounded-full bg-green flex-shrink-0"
-                style={{ boxShadow: '0 0 6px #00FF94', animation: 'blink 2s step-end infinite' }}
-              />
-              <span className="font-mono text-[12px] text-green tracking-wider">
-                {meta.availability}
-              </span>
-            </span>
-          </div>
-
-          {/* ── Bio one-liner ────────────────────────────────── */}
-          <div style={fadeIn(220)}>
-            <p className="font-sans text-[15px] text-text-muted leading-relaxed max-w-[480px]">
-              I'm actively looking for graduate roles in quantitative development,
-              low-latency systems, and trading infrastructure. If something fits —
-              reach out directly.
-            </p>
-          </div>
-
-          {/* ── Email CTA ────────────────────────────────────── */}
-          <div style={fadeIn(300)} className="flex flex-col items-center gap-3 w-full">
-            <button
-              onClick={copyEmail}
-              className="
-                group relative w-full max-w-sm
-                flex items-center justify-between
-                px-5 py-4 rounded-lg
-                bg-surface border border-border
-                hover:border-cyan/30 hover:bg-cyan/5
-                transition-all duration-200 cursor-pointer
-              "
-              aria-label={`Email ${meta.email} — click to copy`}
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-cyan/60">
-                  <MailIcon />
-                </span>
-                <span className="font-mono text-[13px] text-text-primary tracking-wide">
-                  {meta.email}
-                </span>
-              </div>
-
-              <span
-                className={`
-                  font-mono text-[11px] tracking-wide transition-all duration-200
-                  ${copied ? 'text-green' : 'text-text-dim group-hover:text-cyan'}
-                `}
-              >
-                {copied ? '✓ copied' : 'copy'}
-              </span>
-
-              {/* Copied flash */}
-              {copied && (
-                <span
-                  className="absolute inset-0 rounded-lg border border-green/30 bg-green/5 pointer-events-none"
-                  style={{ animation: 'fade-in 0.15s ease' }}
-                />
-              )}
-            </button>
-
-            {/* Or mailto */}
             <a
               href={`mailto:${meta.email}`}
-              className="font-mono text-[11px] text-text-dim hover:text-text-muted transition-colors no-underline"
+              className="text-2xl md:text-4xl font-medium tracking-tight text-white hover:text-blue-400 transition-colors no-underline"
+              aria-label={`Send email to ${meta.email}`}
             >
-              or open in mail client →
+              {meta.email}
             </a>
           </div>
 
           {/* ── Divider ──────────────────────────────────────── */}
-          <div style={fadeIn(380)} className="w-full hr-fade" />
+          <div style={fadeIn(240)} className="w-full hr-fade" />
 
           {/* ── Social links ─────────────────────────────────── */}
-          <div style={fadeIn(440)} className="flex items-center gap-6">
+          <div style={fadeIn(300)} className="flex flex-wrap items-center justify-center gap-8">
             <a
               href={meta.github}
               target="_blank"
               rel="noopener noreferrer"
               className="
                 flex items-center gap-2
-                font-mono text-[12px] text-text-dim tracking-wide
+                font-mono text-xs text-text-dim tracking-wide
                 hover:text-cyan transition-colors no-underline group
               "
               aria-label="GitHub profile"
@@ -198,7 +119,7 @@ export function ContactSection() {
               download
               className="
                 flex items-center gap-2
-                font-mono text-[12px] text-text-dim tracking-wide
+                font-mono text-xs text-text-dim tracking-wide
                 hover:text-cyan transition-colors no-underline
               "
               aria-label="Download CV"
@@ -209,8 +130,8 @@ export function ContactSection() {
           </div>
 
           {/* ── Footer stamp ─────────────────────────────────── */}
-          <div style={fadeIn(520)}>
-            <p className="font-mono text-[10px] text-text-dim tracking-widest uppercase">
+          <div style={fadeIn(380)}>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-neutral-500">
               Egor Solomin · Bristol, UK · {new Date().getFullYear()}
             </p>
           </div>

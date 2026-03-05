@@ -43,7 +43,7 @@ export function StatsBar() {
       </div>
 
       {/* Stats grid */}
-      <div className="max-w-content mx-auto">
+      <div className="max-w-[1120px] mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-border">
           {meta.stats.map((stat, i) => (
             <StatCounter
@@ -93,17 +93,17 @@ function TickerTape() {
         {items.map((item, i) => (
           <span key={i} className="flex items-center gap-3 px-6">
             <span
-              className={`font-mono text-[10px] font-600 tracking-widest uppercase ${
+              className={`font-mono text-xs font-600 tracking-widest uppercase ${
                 ACCENT_COLORS[item.accent] ?? 'text-cyan'
               }`}
             >
               {item.label}
             </span>
-            <span className="text-text-dim font-mono text-[10px]">·</span>
-            <span className="font-mono text-[10px] text-text-dim tracking-wide">
+            <span className="text-text-dim font-mono text-xs">·</span>
+            <span className="font-mono text-xs text-text-dim tracking-wide">
               {item.value}
             </span>
-            <span className="text-border font-mono text-[10px] ml-3">|</span>
+            <span className="text-border font-mono text-xs ml-3">|</span>
           </span>
         ))}
       </div>

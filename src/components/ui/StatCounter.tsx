@@ -95,7 +95,7 @@ export function StatCounter({ stat, delay = 0, animate }: StatCounterProps) {
 
       {/* Label */}
       <p
-        className="font-sans text-[13px] font-500 text-text-primary mt-1.5 leading-tight"
+        className="font-sans text-sm font-500 text-text-primary mt-1.5 leading-tight"
         style={{
           opacity: animate ? 1 : 0,
           transition: `opacity 0.5s ease ${delay + 100}ms`,
@@ -106,7 +106,7 @@ export function StatCounter({ stat, delay = 0, animate }: StatCounterProps) {
 
       {/* Sub-label */}
       <p
-        className="font-mono text-[10px] text-text-dim mt-1 tracking-wide leading-tight"
+        className="font-mono text-xs text-text-dim mt-1 tracking-wide leading-tight"
         style={{
           opacity: animate ? 1 : 0,
           transition: `opacity 0.5s ease ${delay + 200}ms`,
